@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Robot-Control-Module (motion.py)</title>
+  <meta name="description" content="One-click Copy page for sharing code." />
+  <style>
+    :root{
+      --bg: #f7fafc; --card:#ffffff; --text:#151923; --brand:#2563eb; --brand-2:#22c55e; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; --rounded:16px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial; color:var(--text); background:#f7fbff}
+    .wrap{max-width: 840px; margin: 28px auto; padding: 12px}
+    .card{background:var(--card); border-radius:var(--rounded); box-shadow:0 8px 24px rgba(16,24,40,.06); padding:18px}
+    h1{margin:2px 0 12px; font-size: clamp(22px, 3vw, 30px)}
+
+    .tools{display:flex; gap:10px; margin: 8px 0 12px}
+    button{appearance:none; border:0; border-radius:999px; padding:10px 16px; font-weight:700; cursor:pointer; background:var(--brand); color:#fff; transition:transform .05s ease}
+    button:active{transform:translateY(1px)}
+    .copied{background:var(--brand-2)!important}
+
+    .codewrap{position:relative}
+    pre{margin:0; background:#0b1220; color:#e4ecff; border-radius:12px; padding:14px; line-height:1.4; font-family:var(--mono); font-size:14px; overflow:auto; max-height:240px}
+    code{font-family:var(--mono)}
+
+    @media (prefers-color-scheme: dark){
+      body{background:#0b1220; color:#eef2ff}
+      .card{background:#0e1526; box-shadow:none}
+      pre{background:#050816; color:#dbe7ff}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Robot-Control-Module (motion.py)</h1>
+
+      <div class="tools">
+        <button id="copyBtn" aria-label="Copy code">📋 Copy Code</button>
+      </div>
+
+      <div class="codewrap">
+        <pre id="code"><code>
+from machine import Pin, PWM
+
+# Global variables for motor pins and PWM
+M1 = None
+M2 = None
+SM1 = None
+SM2 = None
+
+def init():
+  """
+  Initialize all robot motor pins and PWM.
+  Call this once in main.py before using motion functions.
+  """
+  global M1, M2, SM1, SM2
+
+  M1 = Pin(10, Pin.OUT)      # Motor 1 direction
+  M2 = Pin(8, Pin.OUT)       # Motor 2 direction
+  SM1 = PWM(Pin(21), freq=1000)  # Motor 1 PWM
+  SM2 = PWM(Pin(22), freq=1000)  # Motor 2 PWM
+
+# ---------------- MOVEMENT FUNCTIONS ---------------- #
+def forward(speed=32768):
+  SM1.duty_u16(speed)
+  SM2.duty_u16(speed)
+  M1.value(1)
+  M2.value(1)
+
+def backward(speed=32768):
+  SM1.duty_u16(speed)
+  SM2.duty_u16(speed)
+  M1.value(0)
+  M2.value(0)
+
+def left(speed=32768):
+  SM1.duty_u16(speed)
+  SM2.duty_u16(speed)
+  M1.value(0)
+  M2.value(1)
+
+def right(speed=32768):
+  SM1.duty_u16(speed)
+  SM2.duty_u16(speed)
+  M1.value(1)
+  M2.value(0)
+
+def stop():
+  SM1.duty_u16(0)
+  SM2.duty_u16(0)
+
+# NEW FUNCTIONS 
+def curve_turn(left_speed, right_speed):
+  """Curve turn: different speed on left & right motors."""
+  SM1.duty_u16(right_speed)
+  SM2.duty_u16(left_speed)
+  M1.value(1)
+  M2.value(1)
+
+def swing_turn(direction, speed=32768):
+  """Swing turn: only one wheel rotates."""
+  if direction == "left":
+    # Left motor stops, right motor moves
+    SM1.duty_u16(speed)   # Right motor forward
+    SM2.duty_u16(0)       # Left motor stop
+    M1.value(1)
+    M2.value(1)
+
+  elif direction == "right":
+    # Right motor stops, left motor moves
+    SM1.duty_u16(0)       # Right motor stop
+    SM2.duty_u16(speed)   # Left motor forward
+    M1.value(1)
+    M2.value(1)
+
+  else:
+    stop()   # Safety
+</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const copyBtn = document.getElementById('copyBtn');
+    const codeEl = document.getElementById('code');
+
+    function getPlainCode(){
+      return codeEl.innerText.replace(/\n+$/,'');
+    }
+
+    async function copyCode(){
+      try{
+        await navigator.clipboard.writeText(getPlainCode());
+        copyBtn.classList.add('copied');
+        copyBtn.textContent = '✅ Copied!';
+        setTimeout(()=>{copyBtn.classList.remove('copied'); copyBtn.textContent='📋 Copy Code';}, 1800);
+      }catch(err){
+        const ta = document.createElement('textarea');
+        ta.value = getPlainCode();
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        copyBtn.textContent = '✅ Copied!';
+        setTimeout(()=>{copyBtn.textContent='📋 Copy Code';}, 1800);
+      }
+    }
+
+    copyBtn.addEventListener('click', copyCode);
+  </script>
+</body>
+</html>
